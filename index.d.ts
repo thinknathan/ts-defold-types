@@ -4,7 +4,7 @@
 /// <reference types="lua-types/special/jit-only" />
 /// <reference types="./deprecated.d.ts" />
 
-// DEFOLD. stable version 1.14.1 (ee283d4dad9fa451dd6399d83602e1dc25133681)
+// DEFOLD. stable version 1.14.2 (91910c486f53ff3d7bf87d3877c3f4946a5ec894)
 
 /**
  * Pretty printing of Lua values. This function prints Lua values
@@ -653,11 +653,11 @@ local id = b2d.get_gameobject_id(body)
 	}
 	export namespace transform {
 		/**
-		 * World rotation angle in radians.
+		 * Rotation angle in radians.
 		 */
 		export let angle: number;
 		/**
-		 * World position of the body origin.
+		 * Position of the body origin or local joint anchor.
 		 */
 		export let position: vmath.vector3;
 	}
@@ -737,10 +737,6 @@ local id = b2d.get_gameobject_id(body)
 	}
 	export namespace world_profile {
 		/**
-		 * Restitution time.
-		 */
-		export let apply_restitution: number;
-		/**
 		 * Bullet processing time.
 		 */
 		export let bullets: number;
@@ -748,6 +744,10 @@ local id = b2d.get_gameobject_id(body)
 		 * Collision time.
 		 */
 		export let collide: number;
+		/**
+		 * Constraint solver time.
+		 */
+		export let constraints: number;
 		/**
 		 * Hit-event generation time.
 		 */
@@ -761,10 +761,6 @@ local id = b2d.get_gameobject_id(body)
 		 */
 		export let integrate_velocities: number;
 		/**
-		 * Island merge time.
-		 */
-		export let merge_islands: number;
-		/**
 		 * Pair update time.
 		 */
 		export let pairs: number;
@@ -773,10 +769,6 @@ local id = b2d.get_gameobject_id(body)
 		 */
 		export let prepare_constraints: number;
 		/**
-		 * Stage preparation time.
-		 */
-		export let prepare_stages: number;
-		/**
 		 * Tree refit time.
 		 */
 		export let refit: number;
@@ -784,6 +776,10 @@ local id = b2d.get_gameobject_id(body)
 		 * Impulse relaxation time.
 		 */
 		export let relax_impulses: number;
+		/**
+		 * Restitution time.
+		 */
+		export let restitution: number;
 		/**
 		 * Sensor processing time.
 		 */
@@ -797,13 +793,13 @@ local id = b2d.get_gameobject_id(body)
 		 */
 		export let solve: number;
 		/**
-		 * Constraint solver time.
-		 */
-		export let solve_constraints: number;
-		/**
 		 * Impulse solver time.
 		 */
 		export let solve_impulses: number;
+		/**
+		 * Stage preparation time.
+		 */
+		export let solver_setup: number;
 		/**
 		 * Island splitting time.
 		 */
@@ -864,13 +860,21 @@ local id = b2d.get_gameobject_id(body)
 			 */
 			export let length_: number;
 			/**
-			 * Local anchor on the first body.
+			 * Local anchor on the first body (Box2D v2).
 			 */
 			export let local_anchor_a_: vmath.vector3;
 			/**
-			 * Local anchor on the second body.
+			 * Local anchor on the second body (Box2D v2).
 			 */
 			export let local_anchor_b_: vmath.vector3;
+			/**
+			 * Local joint frame on the first body (Box2D v3).
+			 */
+			export let local_frame_a_: unknown;
+			/**
+			 * Local joint frame on the second body (Box2D v3).
+			 */
+			export let local_frame_b_: unknown;
 			/**
 			 * Maximum length.
 			 */
@@ -922,29 +926,57 @@ local id = b2d.get_gameobject_id(body)
 		}
 		export namespace motor_definition {
 			/**
-			 * Angular target offset.
+			 * Angular spring damping ratio.
 			 */
-			export let angular_offset_: number;
+			export let angular_damping_ratio_: number;
+			/**
+			 * Angular spring frequency.
+			 */
+			export let angular_hertz_: number;
+			/**
+			 * Target relative angular velocity in radians per second.
+			 */
+			export let angular_velocity_: number;
 			/**
 			 * Whether connected bodies collide.
 			 */
 			export let collide_connected_: boolean;
 			/**
-			 * Position correction factor.
+			 * Linear spring damping ratio.
 			 */
-			export let correction_factor_: number;
+			export let linear_damping_ratio_: number;
 			/**
-			 * Linear target offset.
+			 * Linear spring frequency.
 			 */
-			export let linear_offset_: vmath.vector3;
+			export let linear_hertz_: number;
 			/**
-			 * Maximum motor force.
+			 * Target relative linear velocity.
 			 */
-			export let max_force_: number;
+			export let linear_velocity_: vmath.vector3;
 			/**
-			 * Maximum motor torque.
+			 * Local joint frame on the first body.
 			 */
-			export let max_torque_: number;
+			export let local_frame_a_: unknown;
+			/**
+			 * Local joint frame on the second body.
+			 */
+			export let local_frame_b_: unknown;
+			/**
+			 * Maximum spring force. Defaults to zero.
+			 */
+			export let max_spring_force_: number;
+			/**
+			 * Maximum spring torque. Defaults to zero.
+			 */
+			export let max_spring_torque_: number;
+			/**
+			 * Maximum velocity motor force. Defaults to zero.
+			 */
+			export let max_velocity_force_: number;
+			/**
+			 * Maximum velocity motor torque. Defaults to zero.
+			 */
+			export let max_velocity_torque_: number;
 		}
 		export namespace mouse_definition {
 			/**
@@ -1010,17 +1042,25 @@ local id = b2d.get_gameobject_id(body)
 			 */
 			export let hertz_: number;
 			/**
-			 * Local anchor on the first body.
+			 * Local anchor on the first body (Box2D v2).
 			 */
 			export let local_anchor_a_: vmath.vector3;
 			/**
-			 * Local anchor on the second body.
+			 * Local anchor on the second body (Box2D v2).
 			 */
 			export let local_anchor_b_: vmath.vector3;
 			/**
-			 * Local translation axis on the first body.
+			 * Local translation axis on the first body (Box2D v2).
 			 */
 			export let local_axis_a_: vmath.vector3;
+			/**
+			 * Local joint frame on the first body (Box2D v3). Its x-axis defines the translation or suspension axis.
+			 */
+			export let local_frame_a_: unknown;
+			/**
+			 * Local joint frame on the second body (Box2D v3). Relative frame angles replace reference_angle.
+			 */
+			export let local_frame_b_: unknown;
 			/**
 			 * Lower translation limit.
 			 */
@@ -1034,7 +1074,7 @@ local id = b2d.get_gameobject_id(body)
 			 */
 			export let motor_speed_: number;
 			/**
-			 * Reference angle.
+			 * Reference angle (Box2D v2).
 			 */
 			export let reference_angle_: number;
 			/**
@@ -1110,13 +1150,21 @@ local id = b2d.get_gameobject_id(body)
 			 */
 			export let hertz_: number;
 			/**
-			 * Local anchor on the first body.
+			 * Local anchor on the first body (Box2D v2).
 			 */
 			export let local_anchor_a_: vmath.vector3;
 			/**
-			 * Local anchor on the second body.
+			 * Local anchor on the second body (Box2D v2).
 			 */
 			export let local_anchor_b_: vmath.vector3;
+			/**
+			 * Local joint frame on the first body (Box2D v3).
+			 */
+			export let local_frame_a_: unknown;
+			/**
+			 * Local joint frame on the second body (Box2D v3). Relative frame angles replace reference_angle.
+			 */
+			export let local_frame_b_: unknown;
 			/**
 			 * Lower angular limit.
 			 */
@@ -1130,7 +1178,7 @@ local id = b2d.get_gameobject_id(body)
 			 */
 			export let motor_speed_: number;
 			/**
-			 * Reference angle.
+			 * Reference angle (Box2D v2).
 			 */
 			export let reference_angle_: number;
 			/**
@@ -1194,15 +1242,23 @@ local id = b2d.get_gameobject_id(body)
 			 */
 			export let linear_hertz_: number;
 			/**
-			 * Local anchor on the first body.
+			 * Local anchor on the first body (Box2D v2).
 			 */
 			export let local_anchor_a_: vmath.vector3;
 			/**
-			 * Local anchor on the second body.
+			 * Local anchor on the second body (Box2D v2).
 			 */
 			export let local_anchor_b_: vmath.vector3;
 			/**
-			 * Reference angle.
+			 * Local joint frame on the first body (Box2D v3).
+			 */
+			export let local_frame_a_: unknown;
+			/**
+			 * Local joint frame on the second body (Box2D v3). Relative frame angles replace reference_angle.
+			 */
+			export let local_frame_b_: unknown;
+			/**
+			 * Reference angle (Box2D v2).
 			 */
 			export let reference_angle_: number;
 		}
@@ -1240,17 +1296,25 @@ local id = b2d.get_gameobject_id(body)
 			 */
 			export let hertz_: number;
 			/**
-			 * Local anchor on the first body.
+			 * Local anchor on the first body (Box2D v2).
 			 */
 			export let local_anchor_a_: vmath.vector3;
 			/**
-			 * Local anchor on the second body.
+			 * Local anchor on the second body (Box2D v2).
 			 */
 			export let local_anchor_b_: vmath.vector3;
 			/**
-			 * Local suspension axis on the first body.
+			 * Local suspension axis on the first body (Box2D v2).
 			 */
 			export let local_axis_a_: vmath.vector3;
+			/**
+			 * Local joint frame on the first body (Box2D v3). Its x-axis defines the translation or suspension axis.
+			 */
+			export let local_frame_a_: unknown;
+			/**
+			 * Local joint frame on the second body (Box2D v3).
+			 */
+			export let local_frame_b_: unknown;
 			/**
 			 * Lower translation limit.
 			 */
@@ -2163,7 +2227,7 @@ in the body list.
 		/**
 		 * Set the body name.
 		 * @param body body
-		 * @param name body name
+		 * @param name body name, truncated to 10 characters
 		 */
 		export function set_name(body: typeof b2d.body, name: string): void;
 		/**
@@ -2550,21 +2614,21 @@ b2d.fixture.set_shape(body, 3, {
 
 declare namespace b2d {
 	/**
-	 * Get weld joint linear damping ratio.
-	 * @param joint weld joint
-	 * @returns damping ratio
+	 * Get weld or motor joint linear frequency.
+	 * @param joint weld or motor joint
+	 * @returns frequency in hertz
 	 */
-	export function joint_get_linear_damping_ratio(joint: any): number;
+	export function joint_get_linear_hertz(joint: any): number;
 	/**
-	 * Set the distance joint length range.
-	 * @param joint distance joint
-	 * @param min_length minimum length in project units
-	 * @param max_length maximum length in project units
+	 * Set joint limits.
+	 * @param joint prismatic or revolute joint
+	 * @param lower lower limit
+	 * @param upper upper limit
 	 */
-	export function joint_set_length_range(
+	export function joint_set_limits(
 		joint: any,
-		min_length: number,
-		max_length: number,
+		lower: number,
+		upper: number,
 	): void;
 	export namespace joint {
 		export namespace JOINT_TYPE {
@@ -2727,18 +2791,6 @@ declare namespace b2d {
 			definition?: any,
 		): unknown;
 		/**
-		 * Create a mouse joint.
-		 * @param body_a first body
-		 * @param body_b second body
-		 * @param definition optional joint definition
-		 * @returns created joint
-		 */
-		export function create_mouse(
-			body_a: typeof b2d.body,
-			body_b: typeof b2d.body,
-			definition?: any,
-		): unknown;
-		/**
 		 * Create a prismatic joint.
 		 * @param body_a first body
 		 * @param body_b second body
@@ -2870,25 +2922,25 @@ declare namespace b2d {
 		export function destroy(joint: any): void;
 		/**
 		 * Enable or disable joint limits.
-		 * @param joint prismatic or revolute joint
+		 * @param joint distance, prismatic, revolute, or wheel joint
 		 * @param enable true to enable limits
 		 */
 		export function enable_limit(joint: any, enable: boolean): void;
 		/**
 		 * Enable or disable joint limits.
-		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @param joint prismatic or revolute joint
 		 * @param enable true to enable limits
 		 */
 		export function enable_limit(joint: any, enable: boolean): void;
 		/**
 		 * Enable or disable the joint motor.
-		 * @param joint prismatic, revolute, or wheel joint
+		 * @param joint distance, prismatic, revolute, or wheel joint
 		 * @param enable true to enable the motor
 		 */
 		export function enable_motor(joint: any, enable: boolean): void;
 		/**
 		 * Enable or disable the joint motor.
-		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @param joint prismatic, revolute, or wheel joint
 		 * @param enable true to enable the motor
 		 */
 		export function enable_motor(joint: any, enable: boolean): void;
@@ -2923,23 +2975,23 @@ declare namespace b2d {
 		 */
 		export function get_anchor_b(joint: any): vmath.vector3;
 		/**
-		 * Get weld joint angular damping ratio.
-		 * @param joint weld joint
+		 * Get weld or motor joint angular damping ratio.
+		 * @param joint weld or motor joint
 		 * @returns damping ratio
 		 */
 		export function get_angular_damping_ratio(joint: any): number;
 		/**
-		 * Get weld joint angular frequency.
-		 * @param joint weld joint
+		 * Get weld or motor joint angular frequency.
+		 * @param joint weld or motor joint
 		 * @returns frequency in hertz
 		 */
 		export function get_angular_hertz(joint: any): number;
 		/**
-		 * Get motor joint angular offset.
+		 * Get motor joint angular velocity.
 		 * @param joint motor joint
-		 * @returns angular offset in radians
+		 * @returns angular velocity
 		 */
-		export function get_angular_offset(joint: any): number;
+		export function get_angular_velocity(joint: any): number;
 		/**
 		 * Get the first body connected to a joint.
 		 * @param joint joint
@@ -2977,11 +3029,13 @@ declare namespace b2d {
 		 */
 		export function get_collide_connected(joint: any): boolean;
 		/**
-		 * Get motor joint correction factor.
-		 * @param joint motor joint
-		 * @returns correction factor
+		 * Get the stiffness of an individual joint constraint (Box2D v3).
+		 * @param joint joint
+		 * @returns constraint frequency in hertz & constraint damping ratio
 		 */
-		export function get_correction_factor(joint: any): number;
+		export function get_constraint_tuning(
+			joint: any,
+		): LuaMultiReturn<[number, number]>;
 		/**
 		 * Get the current distance joint length.
 		 * @param joint distance joint
@@ -2989,26 +3043,26 @@ declare namespace b2d {
 		 */
 		export function get_current_length(joint: any): number;
 		/**
+		 * Alias for `b2d.joint.get_spring_damping_ratio`.
+		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @returns damping ratio
+		 */
+		export function get_damping_ratio(joint: any): number;
+		/**
 		 * Get spring damping ratio.
 		 * @param joint distance, mouse, weld, or wheel joint
 		 * @returns damping ratio
 		 */
 		export function get_damping_ratio(joint: any): number;
 		/**
-		 * Alias for `b2d.joint.get_spring_damping_ratio`.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
-		 * @returns damping ratio
-		 */
-		export function get_damping_ratio(joint: any): number;
-		/**
-		 * Get spring frequency.
-		 * @param joint distance, mouse, weld, or wheel joint
+		 * Alias for `b2d.joint.get_spring_hertz`.
+		 * @param joint distance, prismatic, revolute, or wheel joint
 		 * @returns frequency in hertz
 		 */
 		export function get_frequency(joint: any): number;
 		/**
-		 * Alias for `b2d.joint.get_spring_hertz`.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
+		 * Get spring frequency.
+		 * @param joint distance, mouse, weld, or wheel joint
 		 * @returns frequency in hertz
 		 */
 		export function get_frequency(joint: any): number;
@@ -3025,14 +3079,14 @@ declare namespace b2d {
 		 */
 		export function get_ground_anchor_b(joint: any): vmath.vector3;
 		/**
-		 * Alias for `b2d.joint.get_frequency`.
-		 * @param joint distance, mouse, weld, or wheel joint
+		 * Alias for `b2d.joint.get_spring_hertz`.
+		 * @param joint distance, prismatic, revolute, or wheel joint
 		 * @returns frequency in hertz
 		 */
 		export function get_hertz(joint: any): number;
 		/**
-		 * Alias for `b2d.joint.get_spring_hertz`.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
+		 * Alias for `b2d.joint.get_frequency`.
+		 * @param joint distance, mouse, weld, or wheel joint
 		 * @returns frequency in hertz
 		 */
 		export function get_hertz(joint: any): number;
@@ -3062,25 +3116,25 @@ declare namespace b2d {
 		export function get_joint_angle(joint: any): number;
 		/**
 		 * Get joint speed.
-		 * @param joint prismatic, revolute, or wheel joint
+		 * @param joint prismatic joint
 		 * @returns joint speed
 		 */
 		export function get_joint_speed(joint: any): number;
 		/**
 		 * Get joint speed.
-		 * @param joint prismatic joint
+		 * @param joint prismatic, revolute, or wheel joint
 		 * @returns joint speed
 		 */
 		export function get_joint_speed(joint: any): number;
 		/**
 		 * Get joint translation.
-		 * @param joint prismatic or wheel joint
+		 * @param joint prismatic joint
 		 * @returns translation in project units
 		 */
 		export function get_joint_translation(joint: any): number;
 		/**
 		 * Get joint translation.
-		 * @param joint prismatic joint
+		 * @param joint prismatic or wheel joint
 		 * @returns translation in project units
 		 */
 		export function get_joint_translation(joint: any): number;
@@ -3115,35 +3169,23 @@ declare namespace b2d {
 		 */
 		export function get_limit_state(joint: any): unknown;
 		/**
-		 * Get weld joint linear frequency.
-		 * @param joint weld joint
-		 * @returns frequency in hertz
+		 * Get weld or motor joint linear damping ratio.
+		 * @param joint weld or motor joint
+		 * @returns damping ratio
 		 */
-		export function get_linear_hertz(joint: any): number;
+		export function get_linear_damping_ratio(joint: any): number;
 		/**
-		 * Get motor joint linear offset.
+		 * Get motor joint linear velocity.
 		 * @param joint motor joint
-		 * @returns linear offset in project units
+		 * @returns linear velocity
 		 */
-		export function get_linear_offset(joint: any): vmath.vector3;
+		export function get_linear_velocity(joint: any): vmath.vector3;
 		/**
 		 * Get the local anchor on body A.
 		 * @param joint joint
 		 * @returns local anchor
 		 */
 		export function get_local_anchor_a(joint: any): vmath.vector3;
-		/**
-		 * Get the local anchor on body A.
-		 * @param joint joint
-		 * @returns local anchor
-		 */
-		export function get_local_anchor_a(joint: any): vmath.vector3;
-		/**
-		 * Get the local anchor on body B.
-		 * @param joint joint
-		 * @returns local anchor
-		 */
-		export function get_local_anchor_b(joint: any): vmath.vector3;
 		/**
 		 * Get the local anchor on body B.
 		 * @param joint joint
@@ -3157,11 +3199,17 @@ declare namespace b2d {
 		 */
 		export function get_local_axis_a(joint: any): vmath.vector3;
 		/**
-		 * Get the lower joint limit.
-		 * @param joint prismatic, revolute, or wheel joint
-		 * @returns lower limit
+		 * Get the local frame on body A.
+		 * @param joint joint
+		 * @returns Local frame with position (vector3) and angle (radians).
 		 */
-		export function get_lower_limit(joint: any): number;
+		export function get_local_frame_a(joint: any): unknown;
+		/**
+		 * Get the local frame on body B.
+		 * @param joint joint
+		 * @returns Local frame with position (vector3) and angle (radians).
+		 */
+		export function get_local_frame_b(joint: any): unknown;
 		/**
 		 * Get the lower joint limit.
 		 * @param joint prismatic or revolute joint
@@ -3169,11 +3217,11 @@ declare namespace b2d {
 		 */
 		export function get_lower_limit(joint: any): number;
 		/**
-		 * Get maximum force.
-		 * @param joint mouse or motor joint
-		 * @returns maximum force
+		 * Get the lower joint limit.
+		 * @param joint prismatic, revolute, or wheel joint
+		 * @returns lower limit
 		 */
-		export function get_max_force(joint: any): number;
+		export function get_lower_limit(joint: any): number;
 		/**
 		 * Get maximum force.
 		 * @param joint mouse or friction joint
@@ -3217,17 +3265,35 @@ declare namespace b2d {
 		 */
 		export function get_max_motor_torque(joint: any): number;
 		/**
-		 * Get maximum torque.
+		 * Get motor joint max spring force.
 		 * @param joint motor joint
-		 * @returns maximum torque
+		 * @returns max spring force
 		 */
-		export function get_max_torque(joint: any): number;
+		export function get_max_spring_force(joint: any): number;
+		/**
+		 * Get motor joint max spring torque.
+		 * @param joint motor joint
+		 * @returns max spring torque
+		 */
+		export function get_max_spring_torque(joint: any): number;
 		/**
 		 * Get maximum torque.
 		 * @param joint friction joint
 		 * @returns maximum torque
 		 */
 		export function get_max_torque(joint: any): number;
+		/**
+		 * Get motor joint max velocity force.
+		 * @param joint motor joint
+		 * @returns max velocity force
+		 */
+		export function get_max_velocity_force(joint: any): number;
+		/**
+		 * Get maximum torque.
+		 * @param joint motor joint
+		 * @returns maximum torque
+		 */
+		export function get_max_velocity_torque(joint: any): number;
 		/**
 		 * Get the distance joint minimum length.
 		 * @param joint distance joint
@@ -3236,23 +3302,17 @@ declare namespace b2d {
 		export function get_min_length(joint: any): number;
 		/**
 		 * Get current motor force.
-		 * @param joint prismatic joint
-		 * @param inv_dt inverse time step
-		 * @returns motor force
-		 */
-		export function get_motor_force(joint: any, inv_dt: number): number;
-		/**
-		 * Get current motor force.
 		 * @param joint distance or prismatic joint
 		 * @returns motor force
 		 */
 		export function get_motor_force(joint: any): number;
 		/**
-		 * Get motor speed.
-		 * @param joint prismatic, revolute, or wheel joint
-		 * @returns motor speed
+		 * Get current motor force.
+		 * @param joint prismatic joint
+		 * @param inv_dt inverse time step
+		 * @returns motor force
 		 */
-		export function get_motor_speed(joint: any): number;
+		export function get_motor_force(joint: any, inv_dt: number): number;
 		/**
 		 * Get motor speed.
 		 * @param joint distance, prismatic, revolute, or wheel joint
@@ -3260,12 +3320,11 @@ declare namespace b2d {
 		 */
 		export function get_motor_speed(joint: any): number;
 		/**
-		 * Get current motor torque.
-		 * @param joint revolute or wheel joint
-		 * @param inv_dt inverse time step
-		 * @returns motor torque
+		 * Get motor speed.
+		 * @param joint prismatic, revolute, or wheel joint
+		 * @returns motor speed
 		 */
-		export function get_motor_torque(joint: any, inv_dt: number): number;
+		export function get_motor_speed(joint: any): number;
 		/**
 		 * Get current motor torque.
 		 * @param joint revolute or wheel joint
@@ -3273,11 +3332,12 @@ declare namespace b2d {
 		 */
 		export function get_motor_torque(joint: any): number;
 		/**
-		 * Get the target for a mouse joint.
-		 * @param joint mouse joint
-		 * @returns world target
+		 * Get current motor torque.
+		 * @param joint revolute or wheel joint
+		 * @param inv_dt inverse time step
+		 * @returns motor torque
 		 */
-		export function get_mouse_target(joint: any): vmath.vector3;
+		export function get_motor_torque(joint: any, inv_dt: number): number;
 		/**
 		 * Get the target for a mouse joint.
 		 * @param joint mouse joint
@@ -3320,23 +3380,11 @@ declare namespace b2d {
 		 */
 		export function get_reaction_torque(joint: any, inv_dt: number): number;
 		/**
-		 * Get weld joint reference angle.
-		 * @param joint weld joint
-		 * @returns reference angle in radians
-		 */
-		export function get_reference_angle(joint: any): number;
-		/**
 		 * Get the reference angle.
 		 * @param joint prismatic, revolute, or weld joint
 		 * @returns reference angle in radians
 		 */
 		export function get_reference_angle(joint: any): number;
-		/**
-		 * Get spring damping ratio.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
-		 * @returns damping ratio
-		 */
-		export function get_spring_damping_ratio(joint: any): number;
 		/**
 		 * Alias for `b2d.joint.get_damping_ratio`.
 		 * @param joint distance, mouse, weld, or wheel joint
@@ -3344,8 +3392,14 @@ declare namespace b2d {
 		 */
 		export function get_spring_damping_ratio(joint: any): number;
 		/**
+		 * Get spring damping ratio.
+		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @returns damping ratio
+		 */
+		export function get_spring_damping_ratio(joint: any): number;
+		/**
 		 * Get spring frequency.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
+		 * @param joint distance, prismatic, revolute, or wheel joint
 		 * @returns frequency in hertz
 		 */
 		export function get_spring_hertz(joint: any): number;
@@ -3363,13 +3417,13 @@ declare namespace b2d {
 		export function get_type(joint: any): unknown;
 		/**
 		 * Get the upper joint limit.
-		 * @param joint prismatic or revolute joint
+		 * @param joint prismatic, revolute, or wheel joint
 		 * @returns upper limit
 		 */
 		export function get_upper_limit(joint: any): number;
 		/**
 		 * Get the upper joint limit.
-		 * @param joint prismatic, revolute, or wheel joint
+		 * @param joint prismatic or revolute joint
 		 * @returns upper limit
 		 */
 		export function get_upper_limit(joint: any): number;
@@ -3387,25 +3441,25 @@ declare namespace b2d {
 		export function is_active(joint: any): boolean;
 		/**
 		 * Get whether joint limits are enabled.
-		 * @param joint prismatic or revolute joint
+		 * @param joint distance, prismatic, revolute, or wheel joint
 		 * @returns true if limits are enabled
 		 */
 		export function is_limit_enabled(joint: any): boolean;
 		/**
 		 * Get whether joint limits are enabled.
-		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @param joint prismatic or revolute joint
 		 * @returns true if limits are enabled
 		 */
 		export function is_limit_enabled(joint: any): boolean;
 		/**
 		 * Get whether the joint motor is enabled.
-		 * @param joint prismatic, revolute, or wheel joint
+		 * @param joint distance, prismatic, revolute, or wheel joint
 		 * @returns true if the motor is enabled
 		 */
 		export function is_motor_enabled(joint: any): boolean;
 		/**
 		 * Get whether the joint motor is enabled.
-		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @param joint prismatic, revolute, or wheel joint
 		 * @returns true if the motor is enabled
 		 */
 		export function is_motor_enabled(joint: any): boolean;
@@ -3422,23 +3476,23 @@ declare namespace b2d {
 		 */
 		export function is_valid(joint: any): boolean;
 		/**
-		 * Set weld joint angular damping ratio.
-		 * @param joint weld joint
+		 * Set weld or motor joint angular damping ratio.
+		 * @param joint weld or motor joint
 		 * @param ratio damping ratio
 		 */
 		export function set_angular_damping_ratio(joint: any, ratio: number): void;
 		/**
-		 * Set weld joint angular frequency.
-		 * @param joint weld joint
+		 * Set weld or motor joint angular frequency.
+		 * @param joint weld or motor joint
 		 * @param hertz frequency in hertz
 		 */
 		export function set_angular_hertz(joint: any, hertz: number): void;
 		/**
-		 * Set motor joint angular offset.
+		 * Set motor joint angular velocity.
 		 * @param joint motor joint
-		 * @param offset angular offset in radians
+		 * @param value angular velocity
 		 */
-		export function set_angular_offset(joint: any, offset: number): void;
+		export function set_angular_velocity(joint: any, value: number): void;
 		/**
 		 * Set whether connected bodies can collide.
 		 * @param joint joint
@@ -3446,17 +3500,16 @@ declare namespace b2d {
 		 */
 		export function set_collide_connected(joint: any, collide: boolean): void;
 		/**
-		 * Set motor joint correction factor.
-		 * @param joint motor joint
-		 * @param factor correction factor
+		 * Replaces world-wide joint tuning in Box2D 3.2.
+		 * @param joint joint
+		 * @param hertz constraint frequency in hertz
+		 * @param damping_ratio constraint damping ratio
 		 */
-		export function set_correction_factor(joint: any, factor: number): void;
-		/**
-		 * Alias for `b2d.joint.set_spring_damping_ratio`.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
-		 * @param ratio damping ratio
-		 */
-		export function set_damping_ratio(joint: any, ratio: number): void;
+		export function set_constraint_tuning(
+			joint: any,
+			hertz: number,
+			damping_ratio: number,
+		): void;
 		/**
 		 * Set spring damping ratio.
 		 * @param joint distance, mouse, weld, or wheel joint
@@ -3464,11 +3517,11 @@ declare namespace b2d {
 		 */
 		export function set_damping_ratio(joint: any, ratio: number): void;
 		/**
-		 * Alias for `b2d.joint.set_spring_hertz`.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
-		 * @param frequency frequency in hertz
+		 * Alias for `b2d.joint.set_spring_damping_ratio`.
+		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @param ratio damping ratio
 		 */
-		export function set_frequency(joint: any, frequency: number): void;
+		export function set_damping_ratio(joint: any, ratio: number): void;
 		/**
 		 * Set spring frequency.
 		 * @param joint distance, mouse, weld, or wheel joint
@@ -3477,10 +3530,10 @@ declare namespace b2d {
 		export function set_frequency(joint: any, frequency: number): void;
 		/**
 		 * Alias for `b2d.joint.set_spring_hertz`.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
-		 * @param hertz frequency in hertz
+		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @param frequency frequency in hertz
 		 */
-		export function set_hertz(joint: any, hertz: number): void;
+		export function set_frequency(joint: any, frequency: number): void;
 		/**
 		 * Alias for `b2d.joint.set_frequency`.
 		 * @param joint distance, mouse, weld, or wheel joint
@@ -3488,11 +3541,11 @@ declare namespace b2d {
 		 */
 		export function set_hertz(joint: any, hertz: number): void;
 		/**
-		 * Set the distance joint length.
-		 * @param joint distance joint
-		 * @param length length in project units
+		 * Alias for `b2d.joint.set_spring_hertz`.
+		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @param hertz frequency in hertz
 		 */
-		export function set_length(joint: any, length: number): void;
+		export function set_hertz(joint: any, hertz: number): void;
 		/**
 		 * Set the distance joint length.
 		 * @param joint distance joint
@@ -3500,12 +3553,22 @@ declare namespace b2d {
 		 */
 		export function set_length(joint: any, length: number): void;
 		/**
-		 * Set joint limits.
-		 * @param joint prismatic or revolute joint
-		 * @param lower lower limit
-		 * @param upper upper limit
+		 * Set the distance joint length.
+		 * @param joint distance joint
+		 * @param length length in project units
 		 */
-		export function set_limits(joint: any, lower: number, upper: number): void;
+		export function set_length(joint: any, length: number): void;
+		/**
+		 * Set the distance joint length range.
+		 * @param joint distance joint
+		 * @param min_length minimum length in project units
+		 * @param max_length maximum length in project units
+		 */
+		export function set_length_range(
+			joint: any,
+			min_length: number,
+			max_length: number,
+		): void;
 		/**
 		 * Set joint limits.
 		 * @param joint prismatic, revolute, or wheel joint
@@ -3514,29 +3577,35 @@ declare namespace b2d {
 		 */
 		export function set_limits(joint: any, lower: number, upper: number): void;
 		/**
-		 * Set weld joint linear damping ratio.
-		 * @param joint weld joint
+		 * Set weld or motor joint linear damping ratio.
+		 * @param joint weld or motor joint
 		 * @param ratio damping ratio
 		 */
 		export function set_linear_damping_ratio(joint: any, ratio: number): void;
 		/**
-		 * Set weld joint linear frequency.
-		 * @param joint weld joint
+		 * Set weld or motor joint linear frequency.
+		 * @param joint weld or motor joint
 		 * @param hertz frequency in hertz
 		 */
 		export function set_linear_hertz(joint: any, hertz: number): void;
 		/**
-		 * Set motor joint linear offset.
+		 * Set motor joint linear velocity.
 		 * @param joint motor joint
-		 * @param offset linear offset in project units
+		 * @param value linear velocity
 		 */
-		export function set_linear_offset(joint: any, offset: vmath.vector3): void;
+		export function set_linear_velocity(joint: any, value: vmath.vector3): void;
 		/**
-		 * Set maximum force.
-		 * @param joint mouse or motor joint
-		 * @param force maximum force
+		 * Set the local frame on body A.
+		 * @param joint joint
+		 * @param frame Local frame with optional position (vector3) and angle (radians). Omitted fields are preserved.
 		 */
-		export function set_max_force(joint: any, force: number): void;
+		export function set_local_frame_a(joint: any, frame: any): void;
+		/**
+		 * Set the local frame on body B.
+		 * @param joint joint
+		 * @param frame Local frame with optional position (vector3) and angle (radians). Omitted fields are preserved.
+		 */
+		export function set_local_frame_b(joint: any, frame: any): void;
 		/**
 		 * Set maximum force.
 		 * @param joint mouse or friction joint
@@ -3580,17 +3649,35 @@ declare namespace b2d {
 		 */
 		export function set_max_motor_torque(joint: any, torque: number): void;
 		/**
-		 * Set maximum torque.
+		 * Set motor joint max spring force.
 		 * @param joint motor joint
-		 * @param torque maximum torque
+		 * @param value max spring force
 		 */
-		export function set_max_torque(joint: any, torque: number): void;
+		export function set_max_spring_force(joint: any, value: number): void;
+		/**
+		 * Set motor joint max spring torque.
+		 * @param joint motor joint
+		 * @param value max spring torque
+		 */
+		export function set_max_spring_torque(joint: any, value: number): void;
 		/**
 		 * Set maximum torque.
 		 * @param joint friction joint
 		 * @param torque maximum torque
 		 */
 		export function set_max_torque(joint: any, torque: number): void;
+		/**
+		 * Set motor joint max velocity force.
+		 * @param joint motor joint
+		 * @param value max velocity force
+		 */
+		export function set_max_velocity_force(joint: any, value: number): void;
+		/**
+		 * Set maximum torque.
+		 * @param joint motor joint
+		 * @param torque maximum torque
+		 */
+		export function set_max_velocity_torque(joint: any, torque: number): void;
 		/**
 		 * Set the distance joint minimum length.
 		 * @param joint distance joint
@@ -3599,22 +3686,16 @@ declare namespace b2d {
 		export function set_min_length(joint: any, length: number): void;
 		/**
 		 * Set motor speed.
-		 * @param joint prismatic, revolute, or wheel joint
-		 * @param speed motor speed
-		 */
-		export function set_motor_speed(joint: any, speed: number): void;
-		/**
-		 * Set motor speed.
 		 * @param joint distance, prismatic, revolute, or wheel joint
 		 * @param speed motor speed
 		 */
 		export function set_motor_speed(joint: any, speed: number): void;
 		/**
-		 * Set the target for a mouse joint.
-		 * @param joint mouse joint
-		 * @param target world target
+		 * Set motor speed.
+		 * @param joint prismatic, revolute, or wheel joint
+		 * @param speed motor speed
 		 */
-		export function set_mouse_target(joint: any, target: vmath.vector3): void;
+		export function set_motor_speed(joint: any, speed: number): void;
 		/**
 		 * Set the target for a mouse joint.
 		 * @param joint mouse joint
@@ -3628,11 +3709,11 @@ declare namespace b2d {
 		 */
 		export function set_ratio(joint: any, ratio: number): void;
 		/**
-		 * Set weld joint reference angle.
-		 * @param joint weld joint
-		 * @param angle reference angle in radians
+		 * Set spring damping ratio.
+		 * @param joint distance, prismatic, revolute, or wheel joint
+		 * @param ratio damping ratio
 		 */
-		export function set_reference_angle(joint: any, angle: number): void;
+		export function set_spring_damping_ratio(joint: any, ratio: number): void;
 		/**
 		 * Alias for `b2d.joint.set_damping_ratio`.
 		 * @param joint distance, mouse, weld, or wheel joint
@@ -3640,14 +3721,8 @@ declare namespace b2d {
 		 */
 		export function set_spring_damping_ratio(joint: any, ratio: number): void;
 		/**
-		 * Set spring damping ratio.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
-		 * @param ratio damping ratio
-		 */
-		export function set_spring_damping_ratio(joint: any, ratio: number): void;
-		/**
 		 * Set spring frequency.
-		 * @param joint distance, mouse, prismatic, revolute, or wheel joint
+		 * @param joint distance, prismatic, revolute, or wheel joint
 		 * @param hertz frequency in hertz
 		 */
 		export function set_spring_hertz(joint: any, hertz: number): void;
@@ -4025,13 +4100,6 @@ Grid fixture children are skipped.
 		 */
 		export function enable_sleeping(world: any, enable: boolean): void;
 		/**
-		 * Enable or disable speculative collision.
-		 * @param world world
-		 * @param enable true to enable speculative collision
-		 * @see {@link https://defold.com/ref/stable/b2d/#b2d.enable_speculative|API Documentation}
-		 */
-		export function enable_speculative(world: any, enable: boolean): void;
-		/**
 		 * Enable or disable warm starting.
 		 * @param world world
 		 * @param enable true to enable warm starting
@@ -4131,21 +4199,6 @@ marked as locked during callbacks cannot be called while this returns true.
 		 */
 		export function is_warm_starting_enabled(world: any): boolean;
 		/**
-		 * Find shapes overlapping an AABB.
-		 * @param world world
-		 * @param aabb query bounds
-		 * @param filter optional query filter
-		 * @param max_results optional maximum result count. Omit or pass 0 for unlimited results.
-		 * @returns overlapping shapes & broad-phase query statistics
-		 * @see {@link https://defold.com/ref/stable/b2d/#b2d.overlap_aabb|API Documentation}
-		 */
-		export function overlap_aabb(
-			world: any,
-			aabb: any,
-			filter?: any,
-			max_results?: number,
-		): LuaMultiReturn<[unknown, unknown]>;
-		/**
 		 * Overlap an AABB.
 		 * @param world world from b2d.get_world or b2d.body.get_world
 		 * @param aabb query bounds
@@ -4161,17 +4214,17 @@ marked as locked during callbacks cannot be called while this returns true.
 			max_results?: number,
 		): LuaMultiReturn<[unknown, unknown]>;
 		/**
-		 * Find shapes overlapping a shape proxy.
+		 * Find shapes overlapping an AABB.
 		 * @param world world
-		 * @param shape query shape
+		 * @param aabb query bounds
 		 * @param filter optional query filter
 		 * @param max_results optional maximum result count. Omit or pass 0 for unlimited results.
 		 * @returns overlapping shapes & broad-phase query statistics
-		 * @see {@link https://defold.com/ref/stable/b2d/#b2d.overlap_shape|API Documentation}
+		 * @see {@link https://defold.com/ref/stable/b2d/#b2d.overlap_aabb|API Documentation}
 		 */
-		export function overlap_shape(
+		export function overlap_aabb(
 			world: any,
-			shape: any,
+			aabb: any,
 			filter?: any,
 			max_results?: number,
 		): LuaMultiReturn<[unknown, unknown]>;
@@ -4182,6 +4235,21 @@ marked as locked during callbacks cannot be called while this returns true.
 		 * @param filter optional query filter
 		 * @param max_results optional maximum result count
 		 * @returns overlapping fixtures & broad-phase query statistics
+		 * @see {@link https://defold.com/ref/stable/b2d/#b2d.overlap_shape|API Documentation}
+		 */
+		export function overlap_shape(
+			world: any,
+			shape: any,
+			filter?: any,
+			max_results?: number,
+		): LuaMultiReturn<[unknown, unknown]>;
+		/**
+		 * Find shapes overlapping a shape proxy.
+		 * @param world world
+		 * @param shape query shape
+		 * @param filter optional query filter
+		 * @param max_results optional maximum result count. Omit or pass 0 for unlimited results.
+		 * @returns overlapping shapes & broad-phase query statistics
 		 * @see {@link https://defold.com/ref/stable/b2d/#b2d.overlap_shape|API Documentation}
 		 */
 		export function overlap_shape(
@@ -4226,18 +4294,6 @@ marked as locked during callbacks cannot be called while this returns true.
 		export function set_hit_event_threshold(
 			world: any,
 			threshold: number,
-		): void;
-		/**
-		 * Set joint solver tuning.
-		 * @param world world
-		 * @param hertz joint stiffness frequency in hertz
-		 * @param damping_ratio joint damping ratio
-		 * @see {@link https://defold.com/ref/stable/b2d/#b2d.set_joint_tuning|API Documentation}
-		 */
-		export function set_joint_tuning(
-			world: any,
-			hertz: number,
-			damping_ratio: number,
 		): void;
 		/**
 		 * Set the maximum linear speed.
@@ -10059,6 +10115,14 @@ declare namespace gui {
 	}
 	export namespace PROP {
 		/**
+		 * circular text sweep property
+		 */
+		export const PROP_ARC_ANGLE: unknown;
+		/**
+		 * circular text radius property
+		 */
+		export const PROP_ARC_RADIUS: unknown;
+		/**
 		 * color property
 		 */
 		export const PROP_COLOR: unknown;
@@ -10270,6 +10334,8 @@ end
 `"inner_radius"` (pie)
 `"leading"` (text)
 `"tracking"` (text)
+`"arc_radius"` (text)
+`"arc_angle"` (text)
 `"slice9"` (slice9)
 
  * @example Start an animation of the position property of a node, then cancel parts of
@@ -10392,6 +10458,8 @@ when operating in the gui namespace. Most notably, only these explicitly named p
 `"inner_radius"` (pie)
 `"leading"` (text)
 `"tracking"` (text)
+`"arc_radius"` (text)
+`"arc_angle"` (text)
 `"slice9"` (slice9)
 
 The value returned will either be a vmath.vector4 or a single number, i.e getting the "position"
@@ -10625,8 +10693,9 @@ The radius is defined along the x-axis.
 	export function get_layout(): hash;
 	/**
  * Returns the sprites and links found in the text node's current layout.
-Each object's `x` and `y` identify its lower-left corner relative to the
-text node's pivot, before applying the node's scale and rotation.
+Each object's `x`, `y` and `z` identify its lower-left corner relative to the
+text node's origin after arc/curve mapping, before applying the node's scale and rotation.
+Flat text coordinates remain relative to the node's pivot. Width and height are layout dimensions.
  * @param node text node to inspect
  * @returns layout objects in source order
 * @see {@link https://defold.com/ref/stable/gui/#gui.get_layout_objects|API Documentation}
@@ -10937,17 +11006,24 @@ Disabled nodes are not rendered and animations acting on them are not evaluated.
 		 */
 		export let width: number;
 		/**
-		 * unscaled lower-left x-coordinate relative to the text node's pivot
+		 * local lower-left x-coordinate after arc/curve mapping
 		 */
 		export let x: number;
 		/**
-		 * unscaled lower-left y-coordinate relative to the text node's pivot
+		 * local lower-left y-coordinate after arc/curve mapping
 		 */
 		export let y: number;
+		/**
+		 * local lower-left z-coordinate after curve mapping; zero for flat text and arcs
+		 */
+		export let z: number;
 	} /**
  * Alters the ordering of the two supplied nodes by moving the first node
 above the second.
 If the second argument is `nil` the first node is moved to the top.
+The moved node adopts the reference node's parent, or becomes a root node
+if the reference is `nil`. Moving a node relative to one of its descendants
+raises an error and leaves the hierarchy unchanged.
  * @param node to move
  * @param reference reference node above which the first node should be moved
 * @see {@link https://defold.com/ref/stable/gui/#gui.move_above|API Documentation}
@@ -10957,6 +11033,9 @@ If the second argument is `nil` the first node is moved to the top.
  * Alters the ordering of the two supplied nodes by moving the first node
 below the second.
 If the second argument is `nil` the first node is moved to the bottom.
+The moved node adopts the reference node's parent, or becomes a root node
+if the reference is `nil`. Moving a node relative to one of its descendants
+raises an error and leaves the hierarchy unchanged.
  * @param node to move
  * @param reference reference node below which the first node should be moved
 * @see {@link https://defold.com/ref/stable/gui/#gui.move_below|API Documentation}
@@ -11136,6 +11215,8 @@ end
 	/**
  * Tests whether a coordinate is within the bounding box of a
 node.
+Text with an arc or a curve uses its projected glyph-cluster bounds,
+including whitespace, instead of the stored rectangular size.
  * @param node node to be tested for picking
  * @param x x-coordinate (see on_input )
  * @param y y-coordinate (see on_input )
@@ -11292,8 +11373,17 @@ when operating in the gui namespace. Most notably, only these named properties i
 `"inner_radius"` (pie)
 `"leading"` (text)
 `"tracking"` (text)
+`"arc_radius"` (text)
+`"arc_angle"` (text)
 `"slice9"` (slice9)
 
+For text nodes, `arc_radius` is the finite signed radius of the first baseline in local units (default 100),
+centered on the node origin. Later lines retain their baseline spacing. `arc_angle` is the angular span
+in degrees, from 0 to 360 (default 0). Zero selects textbox layout; 360 forms a full circle.
+Arc layout ignores node size. Line Break wraps at the absolute radius times the angle in radians;
+each line preserves its laid-out character spacing along its own radius.
+A zero-radius baseline follows a straight tangent through the origin.
+Explicit newlines are preserved. Both properties also support gui.animate.
 The value to set must either be a vmath.vector4, vmath.vector3, vmath.quat or a single number and depends on the property name you want to set.
 I.e when setting the "position" property, you need to use a vmath.vector4 and when setting a single component of the property,
 such as "position.x", you need to use a single value.
@@ -11464,6 +11554,26 @@ Alpha value
 	export function set_color(
 		node: node,
 		color: vmath.vector3 | vmath.vector4,
+	): void;
+	/**
+ * Maps all lines of a text node onto the same cubic Bezier chain in local space.
+Their baseline offsets follow the curve's up direction. Knots use position,
+optional in_handle/out_handle offsets, roll_degrees (default zero), and
+positive uniform scale (default one). Only the first knot accepts up: the
+initial direction to transport, default {0, 1, 0}. Its length does not set
+scale. Vectors accept vector3 or {x, y, z} tables. Handles default to zero.
+A curve overrides arc and size; Line Break wraps at its length.
+Open endpoints extrapolate their tangents. Pass nil to clear the curve.
+Each call copies and bakes the knots; call again when the path changes.
+ * @param node text node
+ * @param knots ordered array of at least two knots, or nil to clear
+ * @param options optional table with closed (boolean, default false)
+* @see {@link https://defold.com/ref/stable/gui/#gui.set_curve|API Documentation}
+ */
+	export function set_curve(
+		node: node,
+		knots: any         | undefined,
+		options?: any,
 	): void;
 	/**
  * Sets a node to the disabled or enabled state.
@@ -12380,9 +12490,10 @@ declare namespace label {
 	/**
  * Returns the sprites and links found in the label's current layout.
 Each entry contains `type`, `id`, the zero-based UTF-32 `text_offset`,
-`text_length`, resolved `x`, `y`, `width`
+`text_length`, resolved `x`, `y`, `z`, `width`
 and `height`, and an `attributes` table. The position is the lower-left
-object corner relative to the label's pivot, before applying scale and rotation.
+object corner after arc/curve mapping, before applying component scale and rotation.
+Flat text coordinates remain relative to the label's pivot. Width and height are layout dimensions.
 Inline resource rendering is not part of this MVP; sprites use their explicit
 dimensions or a one-em square fallback.
  * @param url the label to inspect
@@ -12397,7 +12508,6 @@ for _, object in ipairs(objects) do
     end
 end
 ```
-* @see {@link https://defold.com/ref/stable/label/#label.get_layout_objects|API Documentation}
  */
 	export function get_layout_objects(url: hash | url | string): unknown;
 	/**
@@ -12411,7 +12521,6 @@ function init(self)
     print(text)
 end
 ```
-* @see {@link https://defold.com/ref/stable/label/#label.get_text|API Documentation}
  */
 	export function get_text(url: hash | url | string): string;
 	export namespace layout_object {
@@ -12444,14 +12553,44 @@ end
 		 */
 		export let width: number;
 		/**
-		 * unscaled lower-left x-coordinate relative to the label's pivot
+		 * local lower-left x-coordinate after arc/curve mapping
 		 */
 		export let x: number;
 		/**
-		 * unscaled lower-left y-coordinate relative to the label's pivot
+		 * local lower-left y-coordinate after arc/curve mapping
 		 */
 		export let y: number;
+		/**
+		 * local lower-left z-coordinate after curve mapping; zero for flat text and arcs
+		 */
+		export let z: number;
 	} /**
+ * Maps each glyph cluster onto an ordered cubic Bezier chain in local space.
+All text lines use the same curve, offset by their baseline distance along up.
+Each knot has position, optional in_handle/out_handle offsets, roll_degrees
+(default zero), and positive uniform scale (default one).
+Only the first knot accepts up, the initial direction to transport along the
+curve. It defaults to {0, 1, 0}; its length does not affect scale. Vectors can
+be vector3 values or {x, y, z} tables. Handles default to zero offsets.
+A curve overrides arc and size. Line Break wraps at the curve's length.
+Open endpoints extrapolate their tangents. Passing nil restores arc/textbox mapping.
+Each call copies and bakes the knots; call again when the path changes.
+ * @param url label component
+ * @param knots ordered array of at least two knots, or nil to clear
+ * @param options optional table with closed (boolean, default false)
+ * @example ```lua
+label.set_curve("#label", {
+    {position = {0, 0, 0}, out_handle = {80, 80, 0}, up = {0, 1, 0}},
+    {position = {240, 0, 0}, in_handle = {-80, -80, 0}, roll_degrees = 30, scale = 1.2},
+})
+```
+ */
+	export function set_curve(
+		url: hash | url | string,
+		knots: any         | undefined,
+		options?: any,
+	): void;
+	/**
  * Sets the text of a label component
 ⚠ This function is deprecated. Use `go.set("#label", "text", value)` instead.
 ⚠ This method uses the message passing that means the value will be set after `dispatch messages` step.
@@ -12463,7 +12602,6 @@ function init(self)
     go.set("#label", "text", "Hello World!")
 end
 ```
-* @see {@link https://defold.com/ref/stable/label/#label.set_text|API Documentation}
  */
 	export function set_text(
 		url: hash | url | string,
@@ -13027,10 +13165,74 @@ declare namespace model {
 		 */
 		export let min: vmath.vector3;
 	} /**
-	 * Cancels all animation on a model component.
-	 * @param url the model for which to cancel the animation
-	 */
-	export function cancel(url: hash | url | string): void;
+ * Creates an immutable layer definition, independent of any model component.
+Reuse the returned handle in the `layer` property of model.play_anim.
+Each model keeps its own playback cursor, crossfade and completion callback.
+Release the definition with model.destroy_animation_layer when it is no longer
+needed. Storing or discarding the numeric handle does not affect its lifetime.
+Destroying a handle prevents reuse but leaves existing playback undisturbed.
+The base animation is evaluated first, followed by layers in increasing order.
+Layers override the pose beneath them with their weight; weights are not normalized.
+Masks select local bone transforms, including descendants of each listed bone.
+Bones still inherit movement from their parents. Missing animation channels use
+the skeleton's rest transforms. Additional layers only affect skeletal animation.
+ * @param name non-empty layer name
+ * @param options layer configuration, copied at creation
+ * @returns opaque layer handle
+ * @example ```lua
+local upper_body = model.animation_layer("upper_body", {
+    order = 1, weight = 0.8, bones = { "spine" }
+})
+function init(self)
+    model.play_anim("#model", "run", go.PLAYBACK_LOOP_FORWARD)
+    model.play_anim("#model", "wave", go.PLAYBACK_ONCE_FORWARD, { layer = upper_body })
+end
+```
+ */
+	export function animation_layer(name: hash | string, options: any): number;
+	export namespace animation_layer_options {
+		/**
+		 * bone names whose subtrees are selected; omit or pass an empty array to select all bones; names must exist on each target model
+		 */
+		export let bones_: unknown  ;
+		/**
+		 * positive evaluation order; names and orders must be unique among layers on a model
+		 */
+		export let order: number;
+		/**
+		 * influence in [0, 1], defaults to 1; a zero-weight layer still advances and completes
+		 */
+		export let weight_: number;
+	} /**
+ * Without a layer, cancels all animation, freezes the base pose and releases
+additional layers, without invoking their completion callbacks.
+With a layer, removes only that layer from this model. Its contribution disappears
+on the next pose update, revealing the base and remaining layers. Their playback
+is unaffected. The cancelled layer's completion callback is not invoked.
+Cancelling a layer that is not attached to the model has no effect.
+The handle remains reusable and other models using it are unaffected.
+ * @param url the model for which to cancel the animation
+ * @param options optional cancellation properties
+ * @example ```lua
+model.cancel("#model", { layer = upper_body })
+```
+ */
+	export function cancel(url: hash | url | string, options?: any): void;
+	export namespace cancel_options {
+		/**
+		 * handle returned by model.animation_layer; omit to cancel all animation
+		 */
+		export let layer_: number;
+	} /**
+ * Invalidates a handle returned by model.animation_layer. Further use of the
+handle, including another destroy, raises an error. Existing animations continue
+and keep the definition alive until cancelled or their model is destroyed/reloaded.
+Once-mode animations retain their final pose. Cancel individual layers before
+destroying their handle if their contribution should be removed immediately.
+Remaining definitions are released when the script context is finalized.
+ * @param layer_id opaque animation layer handle
+ */
+	export function destroy_animation_layer(layer_id: number): void;
 	/**
  * Get AABB of the whole model in local coordinate space.
  * @param url the model
@@ -13112,6 +13314,12 @@ end
 	/**
  * Plays an animation on a model component with specified playback
 mode and parameters.
+With `play_properties.layer`, only playback on that layer is replaced. Other
+layers and base playback continue independently. `blend_duration` crossfades
+within the selected layer, or fades its influence in on first use. Once-mode
+animations hold their final pose until replaced or cancelled. Layered completion
+callbacks and messages include the layer name hash in `message.layer`.
+Base playback omits this field. Callback arguments are unchanged.
 An optional completion callback function can be provided that will be called when
 the animation has completed playing. If no function is provided,
 a model_animation_done message is sent to the script that started the animation.
@@ -13175,6 +13383,10 @@ end
 		 * duration of a linear blend from the current animation
 		 */
 		export let blend_duration_: number;
+		/**
+		 * animation layer returned by model.animation_layer; omit to play on the base layer
+		 */
+		export let layer_: number;
 		/**
 		 * normalized initial animation cursor
 		 */
@@ -15166,6 +15378,20 @@ render.set_blend_equation_separate(graphics.BLEND_EQUATION_ADD,
 	): void;
 	/**
  * Specifies the arithmetic used when computing pixel values that are written to the frame
+buffer. In RGBA mode, pixels can be drawn using a function that blends the source RGBA
+pixel values with the destination pixel values already in the frame buffer.
+Blending is initially disabled.
+`source_factor` specifies which method is used to scale the source color components.
+`destination_factor` specifies which method is used to scale the destination color
+components.
+Source color components are referred to as (Rs,Gs,Bs,As).
+Destination color components are referred to as (Rd,Gd,Bd,Ad).
+The color specified by setting the blendcolor is referred to as (Rc,Gc,Bc,Ac).
+The source scale factor is referred to as (sR,sG,sB,sA).
+The destination scale factor is referred to as (dR,dG,dB,dA).
+The color values have integer values between 0 and (kR,kG,kB,kA), where kc = 2mc - 1 and mc is the number of bitplanes for that color. I.e for 8 bit color depth, color values are between `0` and `255`.
+/*# sets the blending function
+Specifies the arithmetic used when computing pixel values that are written to the frame
 buffer. In RGBA mode, pixels can be drawn using a function that blends the source RGBA
 pixel values with the destination pixel values already in the frame buffer.
 Blending is initially disabled.
@@ -20807,6 +21033,31 @@ On platforms that does not support dimming, `window.DIMMING_UNKNOWN` is always r
 * @see {@link https://defold.com/ref/stable/window/#window.get_dim_mode|API Documentation}
  */
 	export function get_dim_mode(): unknown;
+	/**
+ * Returns a platform specific estimate of the display density, in dots per inch. Returns 96 on
+platforms that do not support it. This is not the same value as `window.get_display_scale()`,
+which reports the ratio between framebuffer pixels and logical pixels and is therefore 1 on most
+mobile devices.
+The value is a logical density used for pixel scaling rather than a measurement of the display:
+the density bucket on Android, which a user or an OEM can override and which `densityDpi` reports,
+the native scale of the screen expressed as dpi on iOS, the device pixel ratio expressed as dpi on
+HTML5 and the monitor size on desktop platforms.
+Use it together with `window.get_display_density_scale()` to scale sizes against a reference
+density rather than to measure the display.
+ * @returns platform specific display density estimate in dots per inch
+* @see {@link https://defold.com/ref/stable/window/#window.get_display_density|API Documentation}
+ */
+	export function get_display_density(): number;
+	/**
+ * Returns the display density divided by a reference density, which is the multiplier UI code
+multiplies its sizes with. A common reference is 160 dots per inch, the Android mdpi baseline that
+density values are normally expressed against; a project tuned against another baseline passes
+that one instead.
+ * @param reference_dpi reference density in dots per inch
+ * @returns display density divided by the reference density
+* @see {@link https://defold.com/ref/stable/window/#window.get_display_density_scale|API Documentation}
+ */
+	export function get_display_density_scale(reference_dpi: number): number;
 	/**
  * This returns the content scale of the current display.
 On HTML5, the scale respects `display.high_dpi`, `html5.min_pixel_ratio`
